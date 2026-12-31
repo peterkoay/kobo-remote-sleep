@@ -7,11 +7,21 @@ NAME=remote-sleep
 HOOK="$ROOT/etc/init.d/$NAME"
 
 stop() { echo "Sleep autostart: NOT CHANGED"; echo "$1"; exit 0; }
+fail() { echo "Sleep autostart: ERROR"; echo "$1"; exit 1; }
 
-if [ -e "$HOOK" ]; then
-  rm -f "$ROOT"/etc/rc[0-9].d/S99$NAME "$HOOK"
+if [ -e "$HOOK" ] || [ -L "$HOOK" ]; then
+  [ -f "$HOOK" ] && [ ! -L "$HOOK" ] ||
+    stop "A startup file already exists and was left untouched."
+  grep -Fxq '# Added by Remote sleep. Safe to delete.' "$HOOK" ||
+    stop "A startup file already exists and was left untouched."
+  for LINK in "$ROOT"/etc/rc[0-9].d/S99$NAME; do
+    [ -L "$LINK" ] || continue
+    [ "$(readlink "$LINK")" = "../init.d/$NAME" ] || continue
+    rm -f "$LINK" || fail "Could not remove the startup link."
+  done
+  rm -f "$HOOK" || fail "Could not remove the startup file."
   sync
-  [ -e "$HOOK" ] && stop "Could not remove the startup file."
+  { [ -e "$HOOK" ] || [ -L "$HOOK" ]; } && fail "Could not remove the startup file."
   echo "Sleep autostart: OFF"
   exit 0
 fi
@@ -51,9 +61,13 @@ if [ ! -s "$HOOK" ] || ! tail -n 1 "$HOOK" | grep -q '^exit 0$' || ! sh -n "$HOO
   rm -f "$HOOK" 2>/dev/null
   stop "Could not write the startup file."
 fi
-if ! chmod 755 "$HOOK" || ! ln -s "../init.d/$NAME" "$RC/S99$NAME"; then
-  rm -f "$RC/S99$NAME" "$HOOK"
-  stop "Could not add the startup link."
+if ! chmod 755 "$HOOK"; then
+  rm -f "$HOOK"
+  fail "Could not prepare the startup file."
+fi
+if ! ln -s "../init.d/$NAME" "$RC/S99$NAME"; then
+  rm -f "$HOOK"
+  fail "Could not add the startup link."
 fi
 sync
 echo "Sleep autostart: ON (level $L)"
