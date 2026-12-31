@@ -7,7 +7,8 @@ NAME=remote-sleep
 HOOK="$ROOT/etc/init.d/$NAME"
 
 stop() { echo "Sleep autostart: NOT CHANGED"; echo "$1"; exit 0; }
-fail() { echo "Sleep autostart: ERROR"; echo "$1"; exit 1; }
+# exit 0 on purpose: NickelMenu hides the message after any other exit code
+fail() { echo "Sleep autostart: ERROR"; echo "$1"; exit 0; }
 
 if [ -e "$HOOK" ] || [ -L "$HOOK" ]; then
   [ -f "$HOOK" ] && [ ! -L "$HOOK" ] ||
@@ -16,7 +17,6 @@ if [ -e "$HOOK" ] || [ -L "$HOOK" ]; then
     stop "A startup file already exists and was left untouched."
   for LINK in "$ROOT"/etc/rc[0-9].d/S99$NAME; do
     [ -L "$LINK" ] || continue
-    [ "$(readlink "$LINK")" = "../init.d/$NAME" ] || continue
     rm -f "$LINK" || fail "Could not remove the startup link."
   done
   rm -f "$HOOK" || fail "Could not remove the startup file."
@@ -65,7 +65,8 @@ if ! chmod 755 "$HOOK"; then
   rm -f "$HOOK"
   fail "Could not prepare the startup file."
 fi
-if ! ln -s "../init.d/$NAME" "$RC/S99$NAME"; then
+[ -L "$RC/S99$NAME" ] && rm -f "$RC/S99$NAME"
+if ! ln -s "../init.d/$NAME" "$RC/S99$NAME" 2>/dev/null; then
   rm -f "$HOOK"
   fail "Could not add the startup link."
 fi

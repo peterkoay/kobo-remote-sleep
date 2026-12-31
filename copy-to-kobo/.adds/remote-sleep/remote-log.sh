@@ -4,7 +4,8 @@
 RUN="${RUN:-/tmp/remote-sleep}"
 LOG="$RUN/log.txt"
 OUT="$RUN/summary.txt"
-MAX=14
+# NickelMenu cuts messages at 500 characters, so keep this small
+MAX=11
 
 if [ -f "$RUN/pid" ] && grep -q "$RUN/run.sh" "/proc/$(cat "$RUN/pid")/cmdline" 2>/dev/null; then
   state=ON

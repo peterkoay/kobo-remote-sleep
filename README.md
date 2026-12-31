@@ -30,6 +30,15 @@ Only one device has been tested. Reports from others are welcome.
    - Second switch: **up/down** (third position, not the middle)
 4. Pair `Smart 1-E` in the Kobo's Bluetooth settings and check that pages turn.
 
+## Download
+
+1. Open the [latest release](https://github.com/peterkoay/kobo-remote-sleep/releases/latest)
+   and download `kobo-remote-sleep.zip`.
+2. Unzip it on the computer.
+
+No release there? Use the green **Code** button at the top of this page, then
+**Download ZIP**.
+
 ## Step 1: install NickelMenu
 
 NickelMenu adds the menu buttons. It is not included here.
@@ -39,7 +48,9 @@ NickelMenu adds the menu buttons. It is not included here.
 | 5.18, 6.0, 6.1 | [NickelMenu fork by Nico Verbruggen](https://github.com/nicoverbruggen/NickelMenu/releases) | `Kobo.tgz` |
 | 4.x | [Official NickelMenu](https://pgaskin.net/NickelMenu/) | `KoboRoot.tgz` |
 
-1. Connect the Kobo to a computer.
+1. Connect the Kobo to a computer. Show hidden files if `.kobo` is not visible.
+   On a Mac, press Cmd + Shift + . (full stop). On Windows 11, use
+   View > Show > Hidden items.
 2. Copy the file into the hidden `.kobo` folder. Do not unzip or rename it.
 3. Eject safely and let the Kobo restart. If it does not, restart it by hand.
 4. Check that **NickelMenu** shows at the bottom right.
@@ -50,9 +61,17 @@ browser.
 ## Step 2: install Remote Sleep
 
 1. Connect the Kobo again.
-2. Open the `copy-to-kobo` folder. Copy the `.adds` folder inside it to the
-   top level of the Kobo drive, and merge it with the one already there.
-   Hidden files must be visible to see it.
+2. In the unzipped package, open `copy-to-kobo`, then `.adds`. Copy these two
+   items. They have the same name, but one is a folder and one is a file:
+
+   | Copy this | Into this folder on the Kobo |
+   |---|---|
+   | `remote-sleep` (the folder) | `.adds` |
+   | `nm/remote-sleep` (the file) | `.adds/nm` |
+
+   **Do not replace the whole `.adds` folder.** That could delete NickelMenu
+   settings or other add-ons such as KOReader. Existing NickelMenu files can
+   stay as they are.
 3. Eject safely.
 4. Tap **NickelMenu > Sleep Autostart On/Off** once. It should say
    **Sleep autostart: ON**.
@@ -91,6 +110,8 @@ Each tap on an On/Off item flips it. The message shows the new state.
 |---|---|
 | Long press does nothing | Open **Remote log**. If it says `Sleep: OFF`, tap **Sleep On/Off** once. |
 | Only the long press works | The second switch is not on up/down |
+| **Sleep autostart: ERROR** | Restart the Kobo and tap **Sleep Autostart On/Off** again. If it repeats, open an issue with a photo. |
+| Message says "process exited with status" | A file is missing or damaged. Copy the two items from step 2 again. |
 | No button works | Turn the Kobo's Bluetooth off and on |
 | Menu gone after a Kobo update | Do step 1 again, then tap **Sleep Autostart On/Off** once |
 

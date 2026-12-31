@@ -101,7 +101,8 @@ running() {
   grep -q "$RUN/run.sh" "/proc/$(cat "$RUN/pid")/cmdline" 2>/dev/null
 }
 
-mkdir -p "$RUN" || exit 1
+# exit 0 on purpose: NickelMenu hides the message after any other exit code
+mkdir -p "$RUN" || { echo "Sleep: could not prepare temporary storage"; exit 0; }
 if running; then
   [ "$1" = boot ] && exit 0
   kill "$(cat "$RUN/pid")"
@@ -115,11 +116,11 @@ printf '\000\000\000\000\000\000\000\000\001\000\164\000\001\000\000\000\000\000
 printf '\000\000\000\000\000\000\000\000\001\000\164\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000' > "$RUN/up"
 if [ "$(wc -c < "$RUN/down")" -ne 32 ] || [ "$(wc -c < "$RUN/up")" -ne 32 ]; then
   echo "Sleep: setup failed"
-  exit 1
+  exit 0
 fi
 
 # run from /tmp so the USB connection to a computer is not blocked
-cp "$0" "$RUN/run.sh" || exit 1
+cp "$0" "$RUN/run.sh" || { echo "Sleep: could not start"; exit 0; }
 # the saved log setting sits next to this script
 rm -f "$LOG" "$RUN/log-on"
 [ -e "${0%/*}/log-on" ] && : > "$RUN/log-on"
