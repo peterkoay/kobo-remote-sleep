@@ -1,0 +1,7 @@
+# Remote sleep menu for NickelMenu
+menu_item :main   :Sleep now              :power      :sleep
+menu_item :reader :Sleep now              :power      :sleep
+menu_item :main   :Sleep On/Off           :cmd_output :3000:sh /mnt/onboard/.adds/remote-sleep/remote-sleep.sh
+menu_item :main   :Sleep Autostart On/Off :cmd_output :5000:sh /mnt/onboard/.adds/remote-sleep/autostart.sh
+menu_item :main   :Log On/Off             :cmd_output :3000:sh /mnt/onboard/.adds/remote-sleep/log-toggle.sh
+menu_item :main   :Remote log             :cmd_output :3000:sh /mnt/onboard/.adds/remote-sleep/remote-log.sh
